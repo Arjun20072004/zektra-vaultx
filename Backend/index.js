@@ -36,7 +36,10 @@ import recaptchaRoute from './routes/recaptcha.js';
 
 
 app.use(cors({
-  origin: "http://localhost:5173",
+  origin:[
+    "http://localhost:5173",
+    "https://6a188c5bb94541d89c06abc5--zektra-vaultx.netlify.app"
+  ],
   credentials: true
 }));
 
