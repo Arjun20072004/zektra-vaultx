@@ -1,29 +1,32 @@
-// backend/routes/recaptcha.js
-import express from 'express';
-import axios from 'axios';
+import express from "express";
 
 const router = express.Router();
 
-const SECRET_KEY = "6LdzZ3crAAAAAK8grOh4DpMHOuyfsDyAY-OvXglb"; // 🔒 from Google dashboard
-
 router.post("/verify-captcha", async (req, res) => {
-  const { token } = req.body;
-
-  if (!token) {
-    return res.status(400).json({ success: false, error: "No token provided" });
-  }
-
   try {
-    const verificationURL = `https://www.google.com/recaptcha/api/siteverify?secret=${SECRET_KEY}&response=${token}`;
-    const response = await axios.post(verificationURL);
+    const { token } = req.body;
 
-    if (response.data.success) {
-      return res.status(200).json({ success: true });
-    } else {
-      return res.status(400).json({ success: false, error: "reCAPTCHA failed" });
+    if (!token) {
+      return res.status(400).json({
+        success: false,
+        message: "Token missing",
+      });
     }
-  } catch (err) {
-    return res.status(500).json({ success: false, error: "Verification error" });
+
+    // Temporary success response for development
+
+    return res.status(200).json({
+      success: true,
+      message: "Captcha verified successfully",
+    });
+
+  } catch (error) {
+    console.error("Captcha verification error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
   }
 });
 

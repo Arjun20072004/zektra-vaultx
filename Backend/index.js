@@ -1,12 +1,12 @@
 // server.js
 import express from "express";
+import cors from "cors";
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { Strategy as GoogleStrategy } from "passport-google-oauth2";
 import passport from "passport";
 import dotenv from "dotenv";
-import cors from "cors";
 import crypto from "crypto";
 import nodemailer from "nodemailer";
 import AWS from 'aws-sdk';
@@ -26,13 +26,20 @@ const router = express.Router();
 dotenv.config();
 
 const app = express();
-const port = process.env.PORT || 3000;
+const port = process.env.PORT || 5000;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 import recaptchaRoute from './routes/recaptcha.js';
 
 
 // Middleware ---------------------------------------------------------------------
+
+
+app.use(cors({
+  origin: "http://localhost:5173",
+  credentials: true
+}));
+
 
 app.use(cors({
  origin: process.env.FRONTEND_URL, 
@@ -176,7 +183,7 @@ app.post("/register", async (req, res) => {
       verificationToken,
     });
 
-    const verifyLink = `${process.env.BACKEND_URL}/verify-email/${verificationToken}`;
+    const verifyLink = `${process.env.FRONTEND_URL}/verify-email/${verificationToken}`;
 await transporter.sendMail({
   from: '"Zektra VaultX" <zektravaultx@gmail.com>', // Update sender 
   to: username,
@@ -877,6 +884,9 @@ app.put('/api/profiles/me/profile', authenticateJWT, async (req, res) => {
   }
 });
 
+app.get("/", (req, res) => {
+  res.send("Zektra VaultX Backend Running");
+});
 
 // Start Server
 app.listen(port, () => {
